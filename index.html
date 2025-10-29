@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Мои Видео (офлайн)</title>
+<style>
+  body {
+    font-family: "Segoe UI", sans-serif;
+    margin: 0;
+    background: #f7f9fb;
+    color: #222;
+  }
+
+  header {
+    background: #007bff;
+    color: white;
+    padding: 15px 20px;
+    text-align: center;
+    font-size: 1.4em;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+
+  .video-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 15px;
+    padding: 15px;
+  }
+
+  .video-item {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    cursor: pointer;
+    text-align: center;
+    transition: 0.2s;
+    padding: 10px;
+  }
+
+  .video-item:hover {
+    transform: scale(1.03);
+  }
+
+  .video-item span {
+    display: block;
+    margin-top: 8px;
+    font-weight: 500;
+  }
+
+  /* === Плеер === */
+  .player {
+    position: relative;
+    margin: 20px;
+    background: black;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  video {
+    width: 100%;
+    display: block;
+    border-radius: 12px;
+  }
+
+  /* === Панель управления поверх видео === */
+  .controls {
+    position: absolute;
+    bottom: 10px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .player:hover .controls,
+  .player:focus-within .controls {
+    opacity: 1;
+  }
+
+  .controls button, .controls select, .controls input[type="range"] {
+    background: rgba(0,0,0,0.6);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 0.9em;
+    cursor: pointer;
+  }
+
+  .controls input[type="range"] {
+    width: 70px;
+  }
+
+  .controls button:hover {
+    background: rgba(0,0,0,0.8);
+  }
+</style>
+</head>
+<body>
+
+<header>🎬 Мои Видео (офлайн)</header>
+
+<div class="video-list" id="videoList"></div>
+
+<div class="player">
+  <video id="videoPlayer" controls></video>
+
+  <div class="controls">
+    <button id="back10">⏪</button>
+    <button id="playpause">⏸️</button>
+    <button id="forward10">⏩</button>
+    <select id="speed">
+      <option value="0.5">0.5x</option>
+      <option value="1" selected>1x</option>
+      <option value="1.25">1.25x</option>
+      <option value="1.5">1.5x</option>
+      <option value="2">2x</option>
+    </select>
+    <label style="color:white;font-size:0.8em">☀️</label>
+    <input type="range" id="brightness" min="0.5" max="1.5" step="0.05" value="1">
+    <label style="color:white;font-size:0.8em">🎨</label>
+    <input type="range" id="contrast" min="0.5" max="1.5" step="0.05" value="1">
+    <button id="fullscreen">⛶</button>
+  </div>
+</div>
+
+<script>
+  const videoList = document.getElementById('videoList');
+  const videoPlayer = document.getElementById('videoPlayer');
+  const playpauseBtn = document.getElementById('playpause');
+
+  // генерируем список видео
+  const videos = [];
+  for (let i = 1; i <= 13; i++) {
+    videos.push({ name: `Видео ${i}`, file: `videos/video-${i}.mp4` });
+  }
+
+  videos.forEach(v => {
+    const div = document.createElement('div');
+    div.className = 'video-item';
+    div.innerHTML = `<img src="https://img.icons8.com/fluency/96/video.png" alt="video"><span>${v.name}</span>`;
+    div.onclick = () => loadVideo(v.file);
+    videoList.appendChild(div);
+  });
+
+  function loadVideo(file) {
+    videoPlayer.src = file;
+    videoPlayer.play();
+  }
+
+  // управление
+  document.getElementById('back10').onclick = () => videoPlayer.currentTime -= 10;
+  document.getElementById('forward10').onclick = () => videoPlayer.currentTime += 10;
+  document.getElementById('speed').onchange = e => videoPlayer.playbackRate = e.target.value;
+  document.getElementById('brightness').oninput = e => videoPlayer.style.filter = `brightness(${e.target.value}) contrast(${document.getElementById('contrast').value})`;
+  document.getElementById('contrast').oninput = e => videoPlayer.style.filter = `brightness(${document.getElementById('brightness').value}) contrast(${e.target.value})`;
+  document.getElementById('fullscreen').onclick = () => {
+    if (videoPlayer.requestFullscreen) videoPlayer.requestFullscreen();
+  };
+  playpauseBtn.onclick = () => {
+    if (videoPlayer.paused) {
+      videoPlayer.play();
+      playpauseBtn.textContent = "⏸️";
+    } else {
+      videoPlayer.pause();
+      playpauseBtn.textContent = "▶️";
+    }
+  };
+
+  // офлайн режим
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+</script>
+
+</body>
+</html>
